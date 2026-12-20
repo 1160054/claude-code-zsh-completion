@@ -282,7 +282,7 @@ _claude() {
     '(--cloud)--remote[--cloud 的已淘汰別名]::description-or-session:'
     '--environment[建立在指定自架環境（ccpool_...）上執行的新雲端工作階段]:environment_id:'
     '--ref[搭配 --environment：新工作階段的簽出以指定的 ref 為基礎，而非本機 HEAD]:branch:'
-    '--metadata[為啟動其機器的指令碼替工作階段加上標籤（可重複，需搭配 --environment）]:key=value:'
+    '*--metadata[為啟動其機器的指令碼替工作階段加上標籤（可重複，需搭配 --environment）]:key=value:'
     '(--remote-control --rc)'{--remote-control,--rc}'[啟動已啟用遠端控制的互動式工作階段（可選擇命名）]::name:'
     '--remote-control-session-name-prefix[自動產生遠端控制工作階段名稱的前綴]:prefix:'
     '--chrome[啟用 Claude in Chrome 整合]'

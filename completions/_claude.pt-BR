@@ -282,7 +282,7 @@ _claude() {
     '(--cloud)--remote[Alias obsoleto de --cloud]::description-or-session:'
     '--environment[Criar uma nova sessão na nuvem executada no ambiente auto-hospedado informado (ccpool_...)]:environment_id:'
     '--ref[Com --environment: basear o checkout da nova sessão em uma ref nomeada em vez do HEAD local]:branch:'
-    '--metadata[Rotular a sessão para o script que inicia sua máquina (repetível; com --environment)]:key=value:'
+    '*--metadata[Rotular a sessão para o script que inicia sua máquina (repetível; com --environment)]:key=value:'
     '(--remote-control --rc)'{--remote-control,--rc}'[Iniciar uma sessão interativa com o Remote Control habilitado (opcionalmente nomeada)]::name:'
     '--remote-control-session-name-prefix[Prefixo para nomes de sessão do Remote Control gerados automaticamente]:prefix:'
     '--chrome[Habilitar integração do Claude no Chrome]'
