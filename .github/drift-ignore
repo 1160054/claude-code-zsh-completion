@@ -2,7 +2,9 @@
 #
 # The drift check (zsh .github/workflows/test.zsh --drift-only) reads every
 # .command() and .option() out of the installed claude binary and reports the
-# ones completions/_claude does not have. Commands marked {hidden:!0} are
+# ones completions/_claude does not have. Builds from 2.1.35x no longer keep
+# their definitions readable; then only the subcommands' help is checked, and
+# this list is not consulted. Commands marked {hidden:!0} are
 # skipped on their own. Everything else that should stay out goes here, one
 # name per line. A command is matched by name alone, so `show` here also hides
 # a future top-level `show`.
