@@ -1,8 +1,8 @@
 class ClaudeCodeZshCompletion < Formula
   desc "Zsh completion for the Claude Code CLI, localized into 120+ languages"
   homepage "https://github.com/1160054/claude-code-zsh-completion"
-  url "https://github.com/1160054/claude-code-zsh-completion/archive/refs/tags/v2.11.0.tar.gz"
-  sha256 "9881f4a6164debbaf5c062869e58cc9c4657cd6c3914df5068b1dce5e64000db"
+  url "https://github.com/1160054/claude-code-zsh-completion/archive/refs/tags/v2.12.0.tar.gz"
+  sha256 "fa2037b1b35a611f7cfb3d040276bb0c423d1b581b2972fce49a1c78220b2c8c"
   license "MIT"
   head "https://github.com/1160054/claude-code-zsh-completion.git", branch: "main"
 
