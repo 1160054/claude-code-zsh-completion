@@ -445,6 +445,7 @@ _claude_mcp() {
             '--client-id[HTTP/SSE 서버용 OAuth 클라이언트 ID]:clientId:' \
             '--client-secret[OAuth 클라이언트 시크릿 입력 요청(또는 MCP_CLIENT_SECRET 환경 변수 설정)]' \
             '--callback-port[OAuth 콜백용 고정 포트(리디렉션 URI 사전 등록이 필요한 서버용)]:port:' \
+            '--web[서버를 Claude Code 구성이 아닌 claude.ai에 커넥터로 추가]' \
             '(-h --help)'{-h,--help}'[도움말 표시]' \
             '1:name:' \
             '2:commandOrUrl:' \
@@ -877,6 +878,7 @@ _claude_auto_mode() {
 
 _claude_gateway() {
   _arguments \
+    '--check[지정한 검사를 실행하고 시작하지 않고 종료(쉼표 또는 공백으로 구분, config)]:checks:(config)' \
     '--config[게이트웨이 YAML 구성 경로]:path:_files' \
     '(-h --help)'{-h,--help}'[명령 도움말 표시]'
 }

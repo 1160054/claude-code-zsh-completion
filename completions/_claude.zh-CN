@@ -445,6 +445,7 @@ _claude_mcp() {
             '--client-id[HTTP/SSE服务器的OAuth客户端ID]:clientId:' \
             '--client-secret[提示输入OAuth客户端密钥（或设置MCP_CLIENT_SECRET环境变量）]' \
             '--callback-port[OAuth回调的固定端口（用于需要预注册重定向URI的服务器）]:port:' \
+            '--web[将服务器作为连接器添加到claude.ai，而不是Claude Code配置]' \
             '(-h --help)'{-h,--help}'[显示帮助]' \
             '1:name:' \
             '2:commandOrUrl:' \
@@ -877,6 +878,7 @@ _claude_auto_mode() {
 
 _claude_gateway() {
   _arguments \
+    '--check[运行指定的检查后退出，不启动（以逗号或空格分隔，config）]:checks:(config)' \
     '--config[网关YAML配置的路径]:path:_files' \
     '(-h --help)'{-h,--help}'[显示命令帮助]'
 }

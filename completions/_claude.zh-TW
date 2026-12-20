@@ -445,6 +445,7 @@ _claude_mcp() {
             '--client-id[HTTP/SSE 伺服器的 OAuth 用戶端 ID]:clientId:' \
             '--client-secret[提示輸入 OAuth 用戶端密鑰（或設定 MCP_CLIENT_SECRET 環境變數）]' \
             '--callback-port[OAuth 回呼的固定連接埠（用於需要預先註冊重新導向 URI 的伺服器）]:port:' \
+            '--web[將伺服器作為連接器新增至 claude.ai，而非 Claude Code 設定]' \
             '(-h --help)'{-h,--help}'[顯示說明]' \
             '1:name:' \
             '2:commandOrUrl:' \
@@ -877,6 +878,7 @@ _claude_auto_mode() {
 
 _claude_gateway() {
   _arguments \
+    '--check[執行指定的檢查後結束，不啟動（以逗號或空格分隔，config）]:checks:(config)' \
     '--config[閘道 YAML 設定的路徑]:path:_files' \
     '(-h --help)'{-h,--help}'[顯示命令說明]'
 }

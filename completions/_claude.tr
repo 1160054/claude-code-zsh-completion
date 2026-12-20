@@ -445,6 +445,7 @@ _claude_mcp() {
             '--client-id[HTTP/SSE sunucuları için OAuth istemci kimliği]:clientId:' \
             '--client-secret[OAuth istemci gizli anahtarını sor (veya MCP_CLIENT_SECRET ortam değişkenini ayarla)]' \
             '--callback-port[OAuth geri çağrısı için sabit bağlantı noktası (önceden kayıtlı yönlendirme URI'\''si gerektiren sunucular için)]:port:' \
+            '--web[Sunucuyu Claude Code yapılandırmasına değil, claude.ai'\''ye bağlayıcı olarak ekler]' \
             '(-h --help)'{-h,--help}'[Yardım göster]' \
             '1:name:' \
             '2:commandOrUrl:' \
@@ -877,6 +878,7 @@ _claude_auto_mode() {
 
 _claude_gateway() {
   _arguments \
+    '--check[Bu denetimleri çalıştırır (virgül veya boşlukla ayrılmış) ve başlatmadan çıkar (config)]:checks:(config)' \
     '--config[Ağ geçidi YAML yapılandırmasının yolu]:path:_files' \
     '(-h --help)'{-h,--help}'[Komut için yardım göster]'
 }

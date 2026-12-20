@@ -445,6 +445,7 @@ _claude_mcp() {
             '--client-id[ID client OAuth per i server HTTP/SSE]:clientId:' \
             '--client-secret[Chiede il client secret OAuth (oppure imposta la variabile d'\''ambiente MCP_CLIENT_SECRET)]' \
             '--callback-port[Porta fissa per il callback OAuth (per server che richiedono URI di redirect preregistrati)]:port:' \
+            '--web[Aggiunge il server a claude.ai come connettore, non alla configurazione di Claude Code]' \
             '(-h --help)'{-h,--help}'[Mostra la guida]' \
             '1:name:' \
             '2:commandOrUrl:' \
@@ -877,6 +878,7 @@ _claude_auto_mode() {
 
 _claude_gateway() {
   _arguments \
+    '--check[Esegue questi controlli (separati da virgole o spazi) ed esce senza avviare (config)]:checks:(config)' \
     '--config[Percorso al file di configurazione YAML del gateway]:path:_files' \
     '(-h --help)'{-h,--help}'[Mostra la guida per il comando]'
 }
