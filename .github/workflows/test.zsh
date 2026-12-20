@@ -376,6 +376,55 @@ test_cli_commands_coverage() {
   return 0
 }
 
+# Test 14a: Every command and option in the help of every subcommand
+#
+# Tests 13 and 14 read the top-level help and the mcp/plugin command lists.
+# This walks `claude <cmd> [<sub> [<subsub>]] --help` instead, so nested
+# options show up too. A command whose help is its parent's (no help of its
+# own) is skipped. Drift mode only: it runs claude some sixty times.
+test_cli_help_tree_coverage() {
+  local file="$1"
+  (( $+commands[claude] )) || return 0
+  setopt LOCAL_OPTIONS EXTENDED_GLOB
+
+  local -a tmo=() queue=("") words missing=()
+  (( $+commands[timeout] )) && tmo=(timeout 20)
+  local cmdpath out usage opt cmd
+  local -i walked=0
+
+  while (( ${#queue[@]} )); do
+    cmdpath=${queue[1]}; shift queue
+    out=$(cd / && $tmo claude ${=cmdpath} --help </dev/null 2>&1) || continue
+    # "Usage: claude plugin|plugins [options]" -> "Usage: claude plugin [options]"
+    usage=${${${(f)out}[1]}//\|[a-z-]#/}
+    [[ $usage == "Usage: claude${cmdpath:+ $cmdpath} "* ]] || continue
+    (( walked++ ))
+
+    for opt in ${(f)"$(print -r -- "$out" | sed -n '/^Options:/,/^[A-Z]/p' \
+        | grep -oE '^  (-[a-zA-Z0-9]+, )?--[a-zA-Z][a-zA-Z0-9-]*' | grep -oE -- '--[a-zA-Z][a-zA-Z0-9-]*')"}; do
+      grep -qE -- "${opt}([^a-zA-Z0-9-]|\$)" "$file" || missing+=("${cmdpath:+$cmdpath }$opt")
+    done
+
+    for cmd in ${(f)"$(print -r -- "$out" | sed -n '/^Commands:/,/^[A-Z]/p' \
+        | grep -E '^  [a-z]' | awk '{print $1}' | sed 's/|.*//')"}; do
+      [[ $cmd == help ]] && continue
+      grep -qE "'${cmd}[:'\[]|[ (|]${cmd}\)" "$file" || missing+=("${cmdpath:+$cmdpath }$cmd")
+      words=(${=cmdpath})
+      (( ${#words[@]} < 3 )) && queue+=("${cmdpath:+$cmdpath }$cmd")
+    done
+  done
+
+  if (( walked < 10 )); then
+    echo "    Only $walked help pages could be read; the CLI's help may have changed" >&2
+    return 1
+  fi
+  if [[ ${#missing[@]} -gt 0 ]]; then
+    echo "    In a help page but not completed: ${missing[*]}" >&2
+    return 1
+  fi
+  return 0
+}
+
 # Test 14b: Commands and options defined in the CLI but not listed by --help
 #
 # `claude --help` leaves out hidden options and most nested subcommand options,
@@ -394,8 +443,9 @@ test_cli_definitions_coverage() {
 
   local bin=${commands[claude]:A}
   if ! grep -aqE '\.command\("' "$bin"; then
-    echo "    Cannot read command definitions from $bin, skipping" >&2
-    return 0
+    # From 2.1.35x the JS is no longer stored as text in the binary
+    echo "    Cannot read command definitions from $bin" >&2
+    return 2
   fi
 
   local -a ignored=()
@@ -720,8 +770,20 @@ run_drift_check() {
     drifted=true
   fi
 
-  if test_cli_definitions_coverage "$ENGLISH_FILE" 2>&1; then
+  if test_cli_help_tree_coverage "$ENGLISH_FILE" 2>&1; then
+    echo "${GREEN}✓${NC} Every command and option in the subcommands' help is completed"
+  else
+    echo "${RED}✗${NC} Subcommand help lists commands or options the completion does not have"
+    drifted=true
+  fi
+
+  local defs_status
+  test_cli_definitions_coverage "$ENGLISH_FILE" 2>&1
+  defs_status=$?
+  if (( defs_status == 0 )); then
     echo "${GREEN}✓${NC} Every command and option defined in the CLI is completed or ignored"
+  elif (( defs_status == 2 )); then
+    echo "${YELLOW}!${NC} Hidden options were not checked: this CLI build does not expose its definitions"
   else
     echo "${RED}✗${NC} The CLI defines commands or options the completion does not have"
     drifted=true

@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - `.github/drift-ignore`: `--hold-repository-while-parked` and `--initialize-fields`, which only the remote runner and SDK pass
+- Drift check: it now reads the help of every subcommand, three levels deep, so nested options are checked even with CLI builds whose binary no longer exposes its command definitions (2.1.35x). With such a build it says that hidden options went unchecked instead of reporting them as covered
+- Drift fix: while a drift PR is still open, later runs add their fixes to it instead of stopping, so drift no longer piles up until the PR is merged
 
 ## [2.11.0] - 2026-11-14
 
