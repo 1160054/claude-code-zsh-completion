@@ -214,6 +214,7 @@ _claude() {
     'doctor:Claude Code自动更新器健康检查'
     'update:检查并安装更新'
     'install:安装Claude Code原生构建'
+    'accept-program:允许Claude Code运行已移动或新安装的程序，例如git或bwrap（不带路径时列出更改）'
   )
 
   local -a main_options
@@ -226,6 +227,7 @@ _claude() {
     '--include-partial-messages[在消息到达时包含部分消息块（与--print和--output-format=stream-json一起使用）]'
     '--input-format[输入格式（与--print一起使用）："text"（默认）或"stream-json"（实时流式输入）]:format:(text stream-json)'
     '--dangerously-skip-permissions[绕过所有权限检查。仅建议在没有互联网访问的沙箱中使用]'
+    '--allow-account-switch[恢复时允许claude.ai账户继续由其他账户或API密钥启动的会话（仅限--print）]'
     '--allow-dangerously-skip-permissions[启用绕过权限检查的选项，但默认不启用]'
     '--restricted[受限模式：移除运行命令或代码的工具和WebFetch，忽略user/project/local设置，并将文件工具限制在工作目录内]'
     '--max-budget-usd[API调用花费的最大美元金额（仅--print）]:amount:'
@@ -372,6 +374,11 @@ _claude() {
         ultrareview)
           _claude_ultrareview
           ;;
+        accept-program)
+          _arguments \
+            '(-h --help)'{-h,--help}'[显示命令帮助]' \
+            '1::path:_files'
+          ;;
         setup-token|doctor|update|upgrade)
           _arguments \
             '(-h --help)'{-h,--help}'[显示命令帮助]'
@@ -438,6 +445,7 @@ _claude_mcp() {
             '--client-id[HTTP/SSE服务器的OAuth客户端ID]:clientId:' \
             '--client-secret[提示输入OAuth客户端密钥（或设置MCP_CLIENT_SECRET环境变量）]' \
             '--callback-port[OAuth回调的固定端口（用于需要预注册重定向URI的服务器）]:port:' \
+            '--web[将服务器作为连接器添加到claude.ai，而不是Claude Code配置]' \
             '(-h --help)'{-h,--help}'[显示帮助]' \
             '1:name:' \
             '2:commandOrUrl:' \
@@ -870,6 +878,7 @@ _claude_auto_mode() {
 
 _claude_gateway() {
   _arguments \
+    '--check[运行指定的检查后退出，不启动（以逗号或空格分隔，config）]:checks:(config)' \
     '--config[网关YAML配置的路径]:path:_files' \
     '(-h --help)'{-h,--help}'[显示命令帮助]'
 }

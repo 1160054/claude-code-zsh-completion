@@ -214,6 +214,7 @@ _claude() {
     'doctor:Health check for Claude Code auto-updater'
     'update:Check for and install updates'
     'install:Install Claude Code native build'
+    'accept-program:Let Claude Code run a moved or newly installed program, such as git or bwrap (with no path, list what changed)'
   )
 
   local -a main_options
@@ -226,6 +227,7 @@ _claude() {
     '--include-partial-messages[Include partial message chunks as they arrive (with --print and --output-format=stream-json)]'
     '--input-format[Input format (with --print): "text" (default) or "stream-json" (real-time streaming input)]:format:(text stream-json)'
     '--dangerously-skip-permissions[Bypass all permission checks. Recommended only for sandboxes without internet access]'
+    '--allow-account-switch[When resuming, let your claude.ai account continue a session started with another account or an API key (--print only)]'
     '--allow-dangerously-skip-permissions[Enable option to bypass permission checks without enabling by default]'
     '--restricted[Restricted mode: remove the tools that run commands or code and WebFetch, ignore user/project/local settings, and confine file tools to the working directories]'
     '--max-budget-usd[Maximum dollar amount to spend on API calls (--print only)]:amount:'
@@ -372,6 +374,11 @@ _claude() {
         ultrareview)
           _claude_ultrareview
           ;;
+        accept-program)
+          _arguments \
+            '(-h --help)'{-h,--help}'[Display help for command]' \
+            '1::path:_files'
+          ;;
         setup-token|doctor|update|upgrade)
           _arguments \
             '(-h --help)'{-h,--help}'[Display help for command]'
@@ -438,6 +445,7 @@ _claude_mcp() {
             '--client-id[OAuth client ID for HTTP/SSE servers]:clientId:' \
             '--client-secret[Prompt for OAuth client secret (or set MCP_CLIENT_SECRET env var)]' \
             '--callback-port[Fixed port for OAuth callback (for servers requiring pre-registered redirect URIs)]:port:' \
+            '--web[Add the server to claude.ai as a connector, not to your Claude Code config]' \
             '(-h --help)'{-h,--help}'[Display help]' \
             '1:name:' \
             '2:commandOrUrl:' \
@@ -870,6 +878,7 @@ _claude_auto_mode() {
 
 _claude_gateway() {
   _arguments \
+    '--check[Run these checks (comma or space-separated) and exit without starting (config)]:checks:(config)' \
     '--config[Path to gateway YAML config]:path:_files' \
     '(-h --help)'{-h,--help}'[Display help for command]'
 }

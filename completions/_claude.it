@@ -214,6 +214,7 @@ _claude() {
     'doctor:Verifica dello stato di salute dell'\''aggiornamento automatico di Claude Code'
     'update:Verifica e installa gli aggiornamenti'
     'install:Installa la build nativa di Claude Code'
+    'accept-program:Consente a Claude Code di eseguire un programma spostato o appena installato, come git o bwrap (senza percorso, elenca le modifiche)'
   )
 
   local -a main_options
@@ -226,6 +227,7 @@ _claude() {
     '--include-partial-messages[Include i frammenti parziali dei messaggi man mano che arrivano (con --print e --output-format=stream-json)]'
     '--input-format[Formato di input (con --print): "text" (predefinito) o "stream-json" (input streaming in tempo reale)]:format:(text stream-json)'
     '--dangerously-skip-permissions[Ignora tutti i controlli dei permessi. Consigliato solo per ambienti sandbox senza accesso a Internet]'
+    '--allow-account-switch[Durante la ripresa, consente al tuo account claude.ai di continuare una sessione avviata con un altro account o una chiave API (solo --print)]'
     '--allow-dangerously-skip-permissions[Abilita l'\''opzione per ignorare i controlli dei permessi senza abilitarla per impostazione predefinita]'
     '--restricted[Modalità ristretta: rimuove gli strumenti che eseguono comandi o codice e WebFetch, ignora le impostazioni user/project/local e limita gli strumenti sui file alle directory di lavoro]'
     '--max-budget-usd[Importo massimo in dollari da spendere per le chiamate API (solo --print)]:amount:'
@@ -372,6 +374,11 @@ _claude() {
         ultrareview)
           _claude_ultrareview
           ;;
+        accept-program)
+          _arguments \
+            '(-h --help)'{-h,--help}'[Mostra la guida per il comando]' \
+            '1::path:_files'
+          ;;
         setup-token|doctor|update|upgrade)
           _arguments \
             '(-h --help)'{-h,--help}'[Mostra la guida per il comando]'
@@ -438,6 +445,7 @@ _claude_mcp() {
             '--client-id[ID client OAuth per i server HTTP/SSE]:clientId:' \
             '--client-secret[Chiede il client secret OAuth (oppure imposta la variabile d'\''ambiente MCP_CLIENT_SECRET)]' \
             '--callback-port[Porta fissa per il callback OAuth (per server che richiedono URI di redirect preregistrati)]:port:' \
+            '--web[Aggiunge il server a claude.ai come connettore, non alla configurazione di Claude Code]' \
             '(-h --help)'{-h,--help}'[Mostra la guida]' \
             '1:name:' \
             '2:commandOrUrl:' \
@@ -870,6 +878,7 @@ _claude_auto_mode() {
 
 _claude_gateway() {
   _arguments \
+    '--check[Esegue questi controlli (separati da virgole o spazi) ed esce senza avviare (config)]:checks:(config)' \
     '--config[Percorso al file di configurazione YAML del gateway]:path:_files' \
     '(-h --help)'{-h,--help}'[Mostra la guida per il comando]'
 }

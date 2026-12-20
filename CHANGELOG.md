@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `accept-program` and `--allow-account-switch` in `_claude`, the `en-*` variants and the twelve main translations (claude 2.1.345)
+- `gateway --check` and `mcp add --web` (no longer hidden) in `_claude`, the `en-*` variants and the twelve main translations (claude 2.1.353)
 - `--metadata` (with `--environment`) and `auth login --organization-gateway`, which `claude --help` does not list, in `_claude`, the `en-*` variants and the twelve main translations (claude 2.1.330)
 
 ### Changed

@@ -214,6 +214,7 @@ _claude() {
     'doctor:Claude Code自動アップデーターの健全性チェック'
     'update:アップデートの確認とインストール'
     'install:Claude Codeネイティブビルドのインストール'
+    'accept-program:移動または新規インストールされたプログラム（gitやbwrapなど）をClaude Codeが実行できるようにする（パス未指定の場合は変更を一覧表示）'
   )
 
   local -a main_options
@@ -226,6 +227,7 @@ _claude() {
     '--include-partial-messages[到着時に部分的なメッセージチャンクを含める（--printと--output-format=stream-jsonと併用）]'
     '--input-format[入力フォーマット（--printと併用）："text"（デフォルト）、または "stream-json"（リアルタイムストリーミング入力）]:format:(text stream-json)'
     '--dangerously-skip-permissions[すべての権限チェックをバイパス。インターネットアクセスのないサンドボックスのみ推奨]'
+    '--allow-account-switch[再開時、別のアカウントまたはAPIキーで開始されたセッションをclaude.aiアカウントで継続できるようにする（--printのみ）]'
     '--allow-dangerously-skip-permissions[デフォルトで有効にせず、権限チェックのバイパスをオプションとして有効化]'
     '--restricted[制限モード：コマンドやコードを実行するツールとWebFetchを外し、user/project/local設定を無視し、ファイルツールを作業ディレクトリに限定]'
     '--max-budget-usd[API呼び出しに費やす最大金額（ドル）（--printのみ）]:amount:'
@@ -372,6 +374,11 @@ _claude() {
         ultrareview)
           _claude_ultrareview
           ;;
+        accept-program)
+          _arguments \
+            '(-h --help)'{-h,--help}'[コマンドのヘルプを表示]' \
+            '1::path:_files'
+          ;;
         setup-token|doctor|update|upgrade)
           _arguments \
             '(-h --help)'{-h,--help}'[コマンドのヘルプを表示]'
@@ -438,6 +445,7 @@ _claude_mcp() {
             '--client-id[HTTP/SSEサーバー用のOAuthクライアントID]:clientId:' \
             '--client-secret[OAuthクライアントシークレットを入力させる（または環境変数MCP_CLIENT_SECRETを設定）]' \
             '--callback-port[OAuthコールバック用の固定ポート（リダイレクトURIの事前登録が必要なサーバー向け）]:port:' \
+            '--web[サーバーをClaude Codeの設定ではなくclaude.aiにコネクターとして追加]' \
             '(-h --help)'{-h,--help}'[ヘルプを表示]' \
             '1:name:' \
             '2:commandOrUrl:' \
@@ -870,6 +878,7 @@ _claude_auto_mode() {
 
 _claude_gateway() {
   _arguments \
+    '--check[指定したチェックを実行し、起動せずに終了（カンマまたは空白区切り、config）]:checks:(config)' \
     '--config[ゲートウェイYAML設定へのパス]:path:_files' \
     '(-h --help)'{-h,--help}'[コマンドのヘルプを表示]'
 }
