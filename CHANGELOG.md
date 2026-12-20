@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - `accept-program` and `--allow-account-switch` in `_claude`, the `en-*` variants and the twelve main translations (claude 2.1.345)
-- `gateway --check` and `mcp add --web` in `_claude`, the `en-*` variants and the twelve main translations (claude 2.1.345)
+- `gateway --check` and `mcp add --web` (no longer hidden) in `_claude`, the `en-*` variants and the twelve main translations (claude 2.1.353)
 - `--metadata` (with `--environment`) and `auth login --organization-gateway`, which `claude --help` does not list, in `_claude`, the `en-*` variants and the twelve main translations (claude 2.1.330)
 
 ### Changed
@@ -20,13 +20,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [2.11.0] - 2026-11-14
 
 ### Added
-- `accept-program` and `--allow-account-switch` in `_claude`, the `en-*` variants and the twelve main translations (claude 2.1.345)
 - `--rewind-files` and `--thinking` (`enabled`, `adaptive`, `disabled`), which `claude --help` does not list but the documentation uses, in all 120 files
 
 ## [2.10.0] - 2026-11-14
 
 ### Added
-- `accept-program` and `--allow-account-switch` in `_claude`, the `en-*` variants and the twelve main translations (claude 2.1.345)
 - `plugin restore-set-aside` and its `--discard` option (claude 2.1.325), in `_claude`, the `en-*` variants and the twelve main translations
 
 ### Changed
@@ -38,7 +36,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [2.9.0] - 2026-11-02
 
 ### Added
-- `accept-program` and `--allow-account-switch` in `_claude`, the `en-*` variants and the twelve main translations (claude 2.1.345)
 - A Japanese demo (`demo.ja.gif`) under "Other languages" in the README, recorded with `_claude.ja` and Japanese session and job names by `demo/make-ja.sh`
 - `self-hosted-runner`, which `claude --help` does not list, in all 120 files
 - `remote-control` (its `rc`, `remote`, `sync` and `bridge` aliases work when typed but are not offered) and `daemon`, which `claude --help` does not list, in all 120 files
@@ -63,7 +60,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [2.8.0] - 2026-10-03
 
 ### Added
-- `accept-program` and `--allow-account-switch` in `_claude`, the `en-*` variants and the twelve main translations (claude 2.1.345)
 - `claude --resume <TAB>` labels a session with the name it was given (`/rename` or `--name`) when it has one, and with its first prompt otherwise. Only the last 100 KB of each transcript is read for the name
 - Completion for the CLI 2.1.288 additions the 2.7.0 update missed: the top-level `purge` command (`project purge` is kept), `plugin install --accept-command`/`--registry`, `plugin update --accept-command`, `plugin list --data-size`, `plugin marketplace add`/`remove`/`update --json` and the `plugin eval init` subcommand, in `_claude`, the `en-*` variants and the twelve translated locales
 
@@ -79,7 +75,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [2.7.1] - 2026-10-03
 
 ### Added
-- `accept-program` and `--allow-account-switch` in `_claude`, the `en-*` variants and the twelve main translations (claude 2.1.345)
 - Every remaining locale now carries the 2.6.0 and 2.7.0 additions — the background-session commands, `import`, the new session and subcommand options, `--desktop`, `plugin configure` and `plugin test` — so all 120 completion files match the English one line for line. Each translation was checked by a second pass before it went in
 
 ### Changed
@@ -91,7 +86,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [2.7.0] - 2026-10-03
 
 ### Added
-- `accept-program` and `--allow-account-switch` in `_claude`, the `en-*` variants and the twelve main translations (claude 2.1.345)
 - `--desktop`, which opens the session in the Claude Desktop app instead of the terminal
 - `plugin configure` (`--json`, `--values-stdin`), completing the installed plugin, and `plugin test`, completing the mod's directory — both added to the CLI by 2.1.288
 - The English regional variants (`en-*`) and the same twelve translated locales as 2.6.0 carry these too
@@ -99,7 +93,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [2.6.0] - 2026-09-13
 
 ### Added
-- `accept-program` and `--allow-account-switch` in `_claude`, the `en-*` variants and the twelve main translations (claude 2.1.345)
 - Completion for the background-session commands the CLI gained: `attach`, `logs`, `stop` (and its `kill` alias), `respawn` (`--all`) and `rm` (`--discard-unpushed`, `--force-remove-worktree`). Their `<id>` argument is completed from `<config>/jobs/<id>/state.json` — the short ids `claude --bg` prints — each described by the session's name and state, so `claude attach <TAB>` shows what you would be attaching to
 - `import` command, with its `codex`/`gemini`/`cursor` sources and `--dry-run`/`--yes`
 - Session options: `--autocompact`, `--cloud`, `--environment`, `--teleport`, `--restricted`, `--permission-prompts` (`host`/`none`), `--permission-prompt-tool`, `--system-prompt-snapshot` (`on`/`off`), plus the file variants `--system-prompt-file` and `--append-system-prompt-file` (completed as files). `--tmux` now completes its `=classic` form
@@ -126,14 +119,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - README: the curl instructions are labelled "Manual Install" rather than "Quick Install" (Homebrew is now the shorter path), and the hand-maintained command list is replaced by a pointer to `completions/_claude` — it still listed the removed `migrate-installer` and was missing every command added in 2.2.0
 
 ### Added
-- `accept-program` and `--allow-account-switch` in `_claude`, the `en-*` variants and the twelve main translations (claude 2.1.345)
 - Homebrew formula: `brew tap 1160054/claude <repo-url>`, `brew trust 1160054/claude`, then `brew install claude-code-zsh-completion` installs the English completion into Homebrew's `site-functions` (already on `fpath`, so no `.zshrc` changes) and keeps all 120 localized files available for switching
 - Release automation: publishing a release opens a PR pointing the formula at the new tag and checksum
 
 ## [2.4.0] - 2026-07-26
 
 ### Added
-- `accept-program` and `--allow-account-switch` in `_claude`, the `en-*` variants and the twelve main translations (claude 2.1.345)
 - Dynamic completion for `--agent` / `--model` (and `--fallback-model`), in all 120 completion files
   - `_claude_agent_names` reads agent definitions from `~/.claude/agents`, `~/.config/claude/agents` and the project's `.claude/agents`, preferring the `name:` in the front matter over the filename
   - `_claude_model_names` offers the aliases (`default`, `fable`, `opus`, `sonnet`, `haiku`) plus any full model names configured in `~/.claude/settings.json`, `~/.claude/settings.local.json` or `~/.claude.json`
@@ -156,7 +147,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [2.3.0] - 2026-07-22
 
 ### Added
-- `accept-program` and `--allow-account-switch` in `_claude`, the `en-*` variants and the twelve main translations (claude 2.1.345)
 - **Full localization** — all remaining locale files are now in sync with the current CLI, completing the translation catch-up started in 2.2.1. Every one of the 119 localized completions now covers the new commands (`agents`, `auth`, `auto-mode`, `gateway`, `project`, `ultrareview` and their subcommands), `mcp login`/`logout`, the new `plugin` subcommands, and the ~23 new session options.
   - English regional variants (`en-*`) mirror the base English completion; `sv-FI`/`sv-SE` mirror `sv`.
   - Minority and constructed languages were translated on a best-effort basis.
@@ -164,7 +154,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [2.2.1] - 2026-07-21
 
 ### Added
-- `accept-program` and `--allow-account-switch` in `_claude`, the `en-*` variants and the twelve main translations (claude 2.1.345)
 - Localized the 2.2.0 command and option additions for 12 major languages: Japanese, Korean, Simplified Chinese, Traditional Chinese, Spanish, French, German, Italian, Brazilian Portuguese, Russian, Turkish, and Polish
 
 ### Changed
@@ -175,7 +164,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [2.2.0] - 2026-07-21
 
 ### Added
-- `accept-program` and `--allow-account-switch` in `_claude`, the `en-*` variants and the twelve main translations (claude 2.1.345)
 - Completion for new top-level commands: `agents`, `auth`, `auto-mode`, `gateway`, `project`, `ultrareview`
   - Subcommands for `auth` (`login`, `logout`, `status`), `auto-mode` (`config`, `critique`, `defaults`, `reset`), and `project` (`purge`)
   - Options for `agents`, `gateway` (`--config`), and `ultrareview` (`--json`, `--timeout`)
@@ -198,7 +186,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [2.1.0] - 2025-12-14
 
 ### Added
-- `accept-program` and `--allow-account-switch` in `_claude`, the `en-*` variants and the twelve main translations (claude 2.1.345)
 - New CLI options: `--max-budget-usd`, `--no-session-persistence`, `--agent`, `--betas`, `--disable-slash-commands`
 - `plugin update` command
 - `--scope` option for plugin-related commands
@@ -212,7 +199,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [2.0.0] - 2025-12-13
 
 ### Added
-- `accept-program` and `--allow-account-switch` in `_claude`, the `en-*` variants and the twelve main translations (claude 2.1.345)
 - **120+ language support** - Expanded from 8 to 120+ languages
   - All major world languages
   - Regional variants (English: 10, Spanish: 13, German: 4, French: 4, Swedish: 3, etc.)
@@ -234,7 +220,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.1.0] - 2025-12-13
 
 ### Added
-- `accept-program` and `--allow-account-switch` in `_claude`, the `en-*` variants and the twelve main translations (claude 2.1.345)
 - **Dynamic completion** for MCP servers, plugins, and session IDs
   - `claude --resume <TAB>` - Show available session IDs
   - `claude mcp remove <TAB>` - Show configured MCP servers
@@ -258,7 +243,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.0.0] - 2025-12-13
 
 ### Added
-- `accept-program` and `--allow-account-switch` in `_claude`, the `en-*` variants and the twelve main translations (claude 2.1.345)
 - Initial release with 8 language versions:
   - `_claude` - English
   - `_claude.ja` - Japanese (日本語)
