@@ -54,6 +54,22 @@ jobs:
       uses: actions/checkout@v5
       with:
         ref: ${{ steps.gate.outputs.branch || inputs.ref || 'main' }}
+        fetch-depth: 0
+
+    - name: Bring the open drift PR up to date with main
+      # Its branch may predate changes to the drift check itself; without them
+      # Claude would run the old check and find nothing to do.
+      if: steps.gate.outputs.branch != ''
+      env:
+        BRANCH: ${{ steps.gate.outputs.branch }}
+        PR: ${{ steps.gate.outputs.pr }}
+      run: |
+        if ! git -c user.name="Yudai Onodera" -c user.email=9334235+1160054@users.noreply.github.com \
+            merge --no-edit origin/main; then
+          git merge --abort
+          echo "::error::$BRANCH does not merge cleanly with main. Run: gh pr update-branch $PR (or merge by hand), then start this workflow again"
+          exit 1
+        fi
 
     - name: Note where Claude starts
       id: start
