@@ -214,6 +214,7 @@ _claude() {
     'doctor:Claude Code 自動更新程式的健全狀況檢查'
     'update:檢查並安裝更新'
     'install:安裝 Claude Code 原生組建'
+    'accept-program:允許 Claude Code 執行已移動或新安裝的程式，例如 git 或 bwrap（未指定路徑時列出變更）'
   )
 
   local -a main_options
@@ -226,6 +227,7 @@ _claude() {
     '--include-partial-messages[包含部分訊息區塊（搭配 --print 和 --output-format=stream-json）]'
     '--input-format[輸入格式（搭配 --print）："text"（預設）或 "stream-json"（即時串流輸入）]:format:(text stream-json)'
     '--dangerously-skip-permissions[略過所有權限檢查。僅建議用於無網際網路存取的沙箱]'
+    '--allow-account-switch[繼續時允許 claude.ai 帳號接續以其他帳號或 API 金鑰啟動的工作階段（僅限 --print）]'
     '--allow-dangerously-skip-permissions[啟用略過權限檢查的選項，但預設不啟用]'
     '--restricted[受限模式：移除執行命令或程式碼的工具和 WebFetch，忽略 user/project/local 設定，並將檔案工具限制在工作目錄內]'
     '--max-budget-usd[花費在 API 呼叫上的美元金額上限（僅限 --print）]:amount:'
@@ -371,6 +373,11 @@ _claude() {
           ;;
         ultrareview)
           _claude_ultrareview
+          ;;
+        accept-program)
+          _arguments \
+            '(-h --help)'{-h,--help}'[顯示命令說明]' \
+            '1::path:_files'
           ;;
         setup-token|doctor|update|upgrade)
           _arguments \

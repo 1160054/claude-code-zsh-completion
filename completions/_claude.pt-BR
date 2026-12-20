@@ -214,6 +214,7 @@ _claude() {
     'doctor:Verificação de integridade do atualizador automático do Claude Code'
     'update:Verificar e instalar atualizações'
     'install:Instalar build nativo do Claude Code'
+    'accept-program:Permitir que o Claude Code execute um programa movido ou recém-instalado, como git ou bwrap (sem caminho, lista o que mudou)'
   )
 
   local -a main_options
@@ -226,6 +227,7 @@ _claude() {
     '--include-partial-messages[Incluir fragmentos de mensagens parciais conforme chegam (com --print e --output-format=stream-json)]'
     '--input-format[Formato de entrada (com --print): "text" (padrão) ou "stream-json" (entrada de streaming em tempo real)]:format:(text stream-json)'
     '--dangerously-skip-permissions[Ignorar todas as verificações de permissão. Recomendado apenas para sandboxes sem acesso à Internet]'
+    '--allow-account-switch[Ao retomar, permitir que sua conta claude.ai continue uma sessão iniciada com outra conta ou uma chave de API (somente --print)]'
     '--allow-dangerously-skip-permissions[Habilitar opção para ignorar verificações de permissão sem habilitá-la por padrão]'
     '--restricted[Modo restrito: remove as ferramentas que executam comandos ou código e o WebFetch, ignora as configurações user/project/local e limita as ferramentas de arquivo aos diretórios de trabalho]'
     '--max-budget-usd[Valor máximo em dólares a gastar em chamadas de API (somente --print)]:amount:'
@@ -371,6 +373,11 @@ _claude() {
           ;;
         ultrareview)
           _claude_ultrareview
+          ;;
+        accept-program)
+          _arguments \
+            '(-h --help)'{-h,--help}'[Exibir ajuda do comando]' \
+            '1::path:_files'
           ;;
         setup-token|doctor|update|upgrade)
           _arguments \

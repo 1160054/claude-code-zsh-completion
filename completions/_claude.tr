@@ -214,6 +214,7 @@ _claude() {
     'doctor:Claude Code otomatik güncelleyicisi için sağlık kontrolü'
     'update:Güncellemeleri kontrol et ve kur'
     'install:Claude Code yerel derlemesini kur'
+    'accept-program:Claude Code'\''un taşınmış veya yeni kurulmuş bir programı (git veya bwrap gibi) çalıştırmasına izin ver (yol verilmezse değişenleri listeler)'
   )
 
   local -a main_options
@@ -226,6 +227,7 @@ _claude() {
     '--include-partial-messages[Kısmi mesaj parçalarını geldikçe dahil et (--print ve --output-format=stream-json ile)]'
     '--input-format[Girdi formatı (--print ile): "text" (varsayılan) veya "stream-json" (gerçek zamanlı akış girişi)]:format:(text stream-json)'
     '--dangerously-skip-permissions[Tüm izin kontrollerini atla. Yalnızca internet erişimi olmayan korumalı alanlar için önerilir]'
+    '--allow-account-switch[Sürdürürken claude.ai hesabınızın başka bir hesap veya API anahtarıyla başlatılmış oturuma devam etmesine izin ver (yalnızca --print)]'
     '--allow-dangerously-skip-permissions[Varsayılan olarak etkinleştirmeden izin kontrollerini atlama seçeneğini etkinleştir]'
     '--restricted[Kısıtlı mod: komut veya kod çalıştıran araçları ve WebFetch'\''i kaldırır, user/project/local ayarlarını yok sayar ve dosya araçlarını çalışma dizinleriyle sınırlar]'
     '--max-budget-usd[API çağrılarına harcanacak maksimum dolar tutarı (yalnızca --print)]:amount:'
@@ -371,6 +373,11 @@ _claude() {
           ;;
         ultrareview)
           _claude_ultrareview
+          ;;
+        accept-program)
+          _arguments \
+            '(-h --help)'{-h,--help}'[Komut için yardım göster]' \
+            '1::path:_files'
           ;;
         setup-token|doctor|update|upgrade)
           _arguments \

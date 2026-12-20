@@ -214,6 +214,7 @@ _claude() {
     'doctor:Claude Code 자동 업데이터 상태 점검'
     'update:업데이트 확인 및 설치'
     'install:Claude Code 네이티브 빌드 설치'
+    'accept-program:이동되었거나 새로 설치된 프로그램(git, bwrap 등)을 Claude Code가 실행하도록 허용(경로가 없으면 변경 사항 나열)'
   )
 
   local -a main_options
@@ -226,6 +227,7 @@ _claude() {
     '--include-partial-messages[도착하는 대로 부분 메시지 청크 포함(--print 및 --output-format=stream-json과 함께 사용)]'
     '--input-format[입력 형식(--print와 함께 사용): "text"(기본값) 또는 "stream-json"(실시간 스트리밍 입력)]:format:(text stream-json)'
     '--dangerously-skip-permissions[모든 권한 확인 우회. 인터넷 액세스가 없는 샌드박스에만 권장]'
+    '--allow-account-switch[재개 시 다른 계정이나 API 키로 시작된 세션을 claude.ai 계정으로 이어서 진행 허용(--print만 해당)]'
     '--allow-dangerously-skip-permissions[기본적으로 활성화하지 않고 권한 확인 우회 옵션 활성화]'
     '--restricted[제한 모드: 명령이나 코드를 실행하는 도구와 WebFetch를 제거하고, user/project/local 설정을 무시하며, 파일 도구를 작업 디렉터리로 제한]'
     '--max-budget-usd[API 호출에 사용할 최대 달러 금액(--print만)]:amount:'
@@ -371,6 +373,11 @@ _claude() {
           ;;
         ultrareview)
           _claude_ultrareview
+          ;;
+        accept-program)
+          _arguments \
+            '(-h --help)'{-h,--help}'[명령 도움말 표시]' \
+            '1::path:_files'
           ;;
         setup-token|doctor|update|upgrade)
           _arguments \
