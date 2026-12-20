@@ -2,7 +2,8 @@ name: Drift Fix
 
 # When the drift check finds the CLI ahead of completions/_claude, Claude
 # updates the completion and opens a PR. A maintainer reviews and merges it;
-# nothing here merges or releases.
+# nothing here merges or releases. While a drift PR is still open, later runs
+# add their fixes to it rather than opening another.
 #
 # Started by drift-check.yml (or by hand). It never reads issue text: Claude
 # finds the gaps itself from the installed CLI, so an issue body cannot steer it.
@@ -31,7 +32,7 @@ jobs:
     timeout-minutes: 60
 
     steps:
-    - name: Skip unless a key is set and no drift PR is open
+    - name: Skip unless a key is set; find an open drift PR to add to
       id: gate
       env:
         GH_TOKEN: ${{ github.token }}
@@ -41,19 +42,23 @@ jobs:
           echo "::notice::No ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN secret, skipping"
           echo "run=false" >> "$GITHUB_OUTPUT"; exit 0
         fi
-        open=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --json headRefName \
-          --jq '[.[] | select(.headRefName | startswith("drift/"))] | length')
-        if [ "$open" != "0" ]; then
-          echo "::notice::A drift PR is already open, skipping"
-          echo "run=false" >> "$GITHUB_OUTPUT"; exit 0
-        fi
+        # A drift PR still waiting for review gets the new fixes on top, instead of
+        # this run stopping and the drift piling up until the PR is merged.
+        gh pr list --repo "$GITHUB_REPOSITORY" --state open --json number,headRefName \
+          --jq '[.[] | select(.headRefName | startswith("drift/"))] | first // empty
+                | "pr=\(.number)\nbranch=\(.headRefName)"' >> "$GITHUB_OUTPUT"
         echo "run=true" >> "$GITHUB_OUTPUT"
 
     - name: Checkout code
       if: steps.gate.outputs.run == 'true'
       uses: actions/checkout@v5
       with:
-        ref: ${{ inputs.ref || 'main' }}
+        ref: ${{ steps.gate.outputs.branch || inputs.ref || 'main' }}
+
+    - name: Note where Claude starts
+      id: start
+      if: steps.gate.outputs.run == 'true'
+      run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
     - name: Install zsh
       if: steps.gate.outputs.run == 'true'
@@ -92,8 +97,9 @@ jobs:
           The installed `claude` CLI has commands or options that completions/_claude
           does not complete. Bring the completion up to date and open a pull request.
 
-          1. Run `zsh .github/workflows/test.zsh --drift-only` to list the gaps. Besides
-             `claude --help`, it reads every command and option defined in the binary.
+          1. Run `zsh .github/workflows/test.zsh --drift-only` to list the gaps. It reads the
+             help of every subcommand and, when the binary allows it, every command and option
+             defined in it (hidden ones too).
              Read `claude <command> --help` for what each one does and which command it
              belongs to. Never run `claude <command> help <sub>`: it starts an interactive session.
              A name only passed by the IDE, desktop app, SDK or remote runner, or one this
@@ -110,36 +116,51 @@ jobs:
           5. Add an entry under `## [Unreleased]` in CHANGELOG.md (Keep a Changelog style,
              matching the earlier entries). Create that heading above the newest release if missing.
           6. Run `zsh .github/workflows/test.zsh` and fix until it passes.
-          7. Create a branch named `drift/<cli version>`, commit with plain `git commit` and a
-             one-line message (leave the author and committer as configured), and push it.
-             Add no Co-authored-by trailer and no AI attribution to the commit or the PR body.
-             Do not open the PR yourself; a later step does. Write the branch name to
-             /tmp/drift-pr/branch, a one-line PR title to /tmp/drift-pr/title, and a short PR body
-             (what changed, and the CLI version) to /tmp/drift-pr/body.md.
+          7. ${{ steps.gate.outputs.branch && format('You are on `{0}`, the branch of drift PR #{1}, which is still waiting for review. Stay on it and commit on top; fold the new changes into its Unreleased entry instead of adding a second one.', steps.gate.outputs.branch, steps.gate.outputs.pr) || 'Create a branch named `drift/<cli version>`.' }}
+             Commit with plain `git commit` and a one-line message (leave the author and
+             committer as configured). Do not push and do not open a PR: a later step does both.
+             Add no Co-authored-by trailer and no AI attribution to the commit or the PR text.
+             Write the branch name to /tmp/drift-pr/branch, a one-line PR title covering
+             everything on the branch to /tmp/drift-pr/title, and a short note (what this run
+             changed, and the CLI version) to /tmp/drift-pr/body.md.
           Do not merge anything, create tags, or publish releases.
         settings: |
           {"includeCoAuthoredBy": false, "attribution": {"commit": "", "pr": ""}}
         claude_args: |
           --max-turns 150
           --allowedTools "Read,Edit,Write,Glob,Grep,Bash"
-          --disallowedTools "Bash(gh pr create:*),Bash(gh pr merge:*),Bash(gh release:*),Bash(git tag:*),Bash(git push --force:*),Bash(git push -f:*),Bash(gh secret:*),Bash(gh api:*)"
+          --disallowedTools "Bash(git push:*),Bash(gh pr create:*),Bash(gh pr merge:*),Bash(gh release:*),Bash(git tag:*),Bash(gh secret:*),Bash(gh api:*)"
 
-    - name: Open the PR
+    - name: Push, and open or update the PR
       if: steps.gate.outputs.run == 'true'
       env:
-        # Opened as the maintainer so the PR's CI runs without an approval.
+        # Pushed and opened as the maintainer, so the PR's CI runs (a push made
+        # with GITHUB_TOKEN starts no workflow) without an approval.
         # Claude never sees this token.
         GH_TOKEN: ${{ secrets.WORKFLOW_TOKEN || github.token }}
+        START: ${{ steps.start.outputs.sha }}
+        PR: ${{ steps.gate.outputs.pr }}
+        OPEN_BRANCH: ${{ steps.gate.outputs.branch }}
       run: |
-        if [ ! -s /tmp/drift-pr/branch ]; then
-          echo "::notice::Claude pushed no branch, so there is no PR to open"
+        if [ "$(git rev-parse HEAD)" = "$START" ]; then
+          echo "::notice::Claude committed nothing, so there is nothing to push"
           exit 0
         fi
-        branch=$(head -1 /tmp/drift-pr/branch)
+        branch=$(head -1 /tmp/drift-pr/branch 2>/dev/null)
+        [ -n "$OPEN_BRANCH" ] && branch=$OPEN_BRANCH
+        case "$branch" in drift/*) ;; *) echo "::error::Unexpected branch '$branch'"; exit 1 ;; esac
         title=$(head -1 /tmp/drift-pr/title 2>/dev/null || echo "Update the completion for the current claude CLI")
         [ -s /tmp/drift-pr/body.md ] || echo "Brings the completion up to date with the current claude CLI." > /tmp/drift-pr/body.md
-        gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$branch" \
-          --title "$title" --body-file /tmp/drift-pr/body.md
+
+        git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${branch}"
+
+        if [ -n "$PR" ]; then
+          gh pr edit "$PR" --repo "$GITHUB_REPOSITORY" --title "$title"
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file /tmp/drift-pr/body.md
+        else
+          gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$branch" \
+            --title "$title" --body-file /tmp/drift-pr/body.md
+        fi
 
     - name: Keep Claude's transcript
       if: always() && steps.claude.outputs.execution_file != ''
